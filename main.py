@@ -1,28 +1,40 @@
-from googleapiclient.discovery import build
-from google.oauth2 import service_account
+import argparse
+from list import listff, listr
+from get import get
+#from save import save
+#from update import update
+#from delete import delete
+import creds
 
-SERVICE_ACCOUNT_FILE = 'cred.json'
+parser = argparse.ArgumentParser(description="Google Drive Terminal Tool")
+exclusive = parser.add_mutually_exclusive_group(required=True)
 
-SCOPES = ['https://www.googleapis.com/auth/drive.metadata.readonly']
+exclusive.add_argument("-sv", "--save",nargs="?",const="./", help="Save File On Your Drive (-sv <file>)")
+exclusive.add_argument("-dw", "--download",nargs=1, help="Download a File On Your Drive (-dw <file>)")
+exclusive.add_argument("-dl", "--delete",nargs=1, help="Delete File On Your Drive (-dl <file>)")
+exclusive.add_argument("-lr", "--list-root",nargs=-1, help="List Files On Your Root Or The Ones You Share Drive")
+exclusive.add_argument("-lf", "--list-folder",nargs=1, help="List Files With Folder Filter (-lf <location>) <- Do Not Write A / In The End Of The Location!")
+exclusive.add_argument("--get",nargs=1, help="Get a File On Your Drive (--get <location>)")
 
-try:
-    creds = service_account.Credentials.from_service_account_file(
-        SERVICE_ACCOUNT_FILE, scopes=SCOPES
-    )
+args = parser.parse_args()
+vars_args = vars(args)
+non_arg=["listr"]
+functions = {
+    #"save": save,
+    #"upload": update,
+    #"delete": delete,
+    "list_root": listr,
+    "list_folder": listff,
+    "get": get
+}
 
-    service = build('drive', 'v3', credentials=creds)
-    
-    results = service.files().list(pageSize=1).execute()
-    files = results.get('files', [])
-
-    print("✅ Conectou com sucesso!")
-
-    if files:
-        for f in files:
-            print(f"Arquivo encontrado: {f['name']} ({f['id']})")
-    else:
-        print("⚠️ Conectou, mas não encontrou arquivos.")
-
-except Exception as e:
-    print("❌ Erro:")
-    print(e)
+for command, arg in vars_args.items():
+    if arg is not None:
+        print("A",command,arg, "A")
+        if command in functions:
+            func = functions[command]
+            if command in non_arg or arg == []:
+                result = func(creds.service)
+            else:
+                result = func(creds.service, arg)
+            print(f"{command}: {result}")
