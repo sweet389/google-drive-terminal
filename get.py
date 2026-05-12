@@ -1,9 +1,12 @@
 import io
-import os
-import tempfile
-from googleapiclient.errors import HttpError
-from googleapiclient.http import MediaIoBaseDownload
 from show_files import show_file
+import os
+try:
+    import tempfile
+    from googleapiclient.errors import HttpError
+    from googleapiclient.http import MediaIoBaseDownload
+except Exception == ModuleNotFoundError:
+    print("Run on your terminal: pip install -r requirements.txt")
 
 def get_file_id(service, file):
     print("ID", file, "ID")

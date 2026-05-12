@@ -15,12 +15,16 @@ def get_folder_in_folder(service,id_atual,folder_alvo):
     query=f"name='{folder_alvo}' and mimeType='application/vnd.google-apps.folder' and '{id_atual}' in parents"
     field="files(id, name)"
     print("GFF",query,"GFF")
-    rs=service.files().list(
-        q=query,
-        fields=field,
-        ).execute()
-    return rs["files"][0]["id"]
-    
+    try:
+        rs=service.files().list(
+            q=query,
+            fields=field,
+            ).execute()
+        return rs["files"][0]["id"]
+    except Exception as e:
+        print("[ERROR] ",e)
+        print("Probally your folder is not a folder, it is a file\n Or This is a HTTP ERROR")
+
 def listr(service):
     rs=service.files().list(
         q="sharedWithMe=true",
